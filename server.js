@@ -4,9 +4,10 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 
 const adminRouter = require("./Routes/adminRoute.js");
-// const customerRouter = require("./Routes/customerRoute.js");
-// const packageRouter = require("./Routes/packageRoute.js");
-// const bedRouter = require("./Routes/bedRoute.js");
+const formRouter = require("./Routes/formRouter");
+const messageRouter = require("./Routes/messagingRouter");
+const eventRoutes = require("./Routes/eventRoutes");
+const inviteesRoutes = require("./Routes/inviteesRoute");
 
 dotenv.config({ path: "./config.env" });
 
@@ -24,9 +25,10 @@ mongoose
   });
 
 app.use("/api/v1", adminRouter);
-// app.use("/api/v1", customerRouter);
-// app.use("/api/v1", packageRouter);
-// app.use("/api/v1", bedRouter);
+app.use("/api/v1", formRouter);
+app.use("/api/v1", messageRouter);
+app.use("/api/v1", eventRoutes);
+app.use("/", inviteesRoutes);
 
 app.listen(3000, () => {
   console.log(`App running on port ${3000}...`);
