@@ -8,6 +8,11 @@ const responseSchema = new mongoose.Schema({
     enum: ["pending", "registered", "failed"],
     default: "pending",
   }, // Store the registration status
+  ticketStatus: {
+    type: String,
+    enum: ["pending", "Send"],
+    default: "pending",
+  },
 });
 
 const Response = mongoose.model("Response", responseSchema);

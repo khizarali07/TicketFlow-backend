@@ -1,8 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const eventController = require("../Controllers/eventController");
-const upload = require("../Cloudinary/Upload");
-const cloudinary = require("../Cloudinary/cloudinary");
+const upload = require("../Config/Upload");
 
 // Get all events
 router.get("/event/allevents", eventController.getAllEvents);
