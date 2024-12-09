@@ -1,5 +1,6 @@
 const Form = require("../Modals/form");
 const Response = require("../Modals/user");
+const client = require("../Config/twilio");
 
 // Create Form
 exports.createForm = async (req, res) => {
@@ -95,5 +96,96 @@ exports.submitResponse = async (req, res) => {
   } catch (err) {
     console.error("Error saving response:", err);
     res.status(500).json({ error: "Failed to save response" });
+  }
+};
+
+// Controller to fetch all responses for a specific form ID
+exports.getResponsesByFormId = async (req, res) => {
+  const { formId } = req.body;
+
+  try {
+    // Validate that formId is provided
+    if (!formId) {
+      return res.status(400).json({ message: "Form ID is required." });
+    }
+
+    // Fetch responses with the provided formId
+    const responses = await Response.find({ formId });
+
+    return res.status(200).json({ success: true, responses });
+  } catch (error) {
+    console.error("Error fetching responses:", error);
+    return res
+      .status(500)
+      .json({ message: "Server error. Please try again later." });
+  }
+};
+
+const sendWhatsAppTemplateMessageWithMedia = async (phoneNumber, mediaUrl) => {
+  try {
+    const message = await client.messages.create({
+      from: "whatsapp:+14155238886", // Twilio's WhatsApp sandbox number
+      contentSid: "HX13b47c8018dd11690b40dc99d4ef67e4", // Replace with your approved template SID
+      contentVariables: JSON.stringify({
+        1: phoneNumber, // Dynamic user form link (or any other dynamic text content)
+        2: mediaUrl, // Dynamic media URL (PDF or image URL)
+      }),
+      to: `whatsapp:${phoneNumber}`,
+    });
+
+    console.log(`Message sent to ${phoneNumber} with SID: ${message.sid}`);
+  } catch (error) {
+    console.error(`Error sending message to ${phoneNumber}:`, error);
+  }
+};
+
+exports.sendTicket = async (req, res) => {
+  const { selectedRows, selectedEvent } = req.body; // Get phone numbers and PDF URL from request body
+
+  // Log the data to check if it's correct
+  console.log("Numbers:", selectedRows);
+  console.log("Pdf:", selectedEvent);
+
+  const url = selectedEvent;
+
+  // Extracting the ID using split
+  const parts = url.split("/");
+  const fileId = parts[parts.length - 1]; // The last part of the URL is the ID
+
+  console.log(fileId); // Output: dfjkqvqku76hisujbcrf
+
+  try {
+    // Loop through the phone numbers and send the ticket
+
+    for (const phoneNumber of selectedRows) {
+      // Find the response using the phone number
+      const response = await Response.findOne({
+        "responses.Phone": phoneNumber,
+        // ticketStatus: "pending", // Ensure only responses with "pending" ticketStatus are processed
+      });
+
+      if (response) {
+        // Step 2: Send the WhatsApp message with the fileId (extracted from the URL)
+        await sendWhatsAppTemplateMessageWithMedia(phoneNumber, fileId);
+
+        // Step 3: Update ticketStatus to "Sent" after successfully sending the message
+        response.ticketStatus = "Send";
+        await response.save(); // Save the updated response
+
+        console.log(`Ticket sent to ${phoneNumber}`);
+      } else {
+        console.log(`No pending ticket found for ${phoneNumber}`);
+      }
+    }
+
+    console.log("All pending tickets have been processed.");
+    // Send success response
+    return res.status(200).json({ message: "Tickets sent successfully!" });
+  } catch (error) {
+    // Handle any errors and send a response
+    console.error("Error sending tickets:", error);
+    return res
+      .status(500)
+      .json({ error: "Error sending tickets.", details: error.message });
   }
 };

@@ -6,6 +6,8 @@ const {
   updateForm,
   deleteForm,
   submitResponse,
+  getResponsesByFormId,
+  sendTicket,
 } = require("../Controllers/formController");
 
 const router = express.Router();
@@ -17,5 +19,7 @@ router.get("/:id", getFormById);
 router.put("/:id", updateForm);
 router.delete("/:id", deleteForm);
 router.post("/:id/responses", submitResponse);
+router.post("/formResponses", getResponsesByFormId);
+router.post("/send-message", sendTicket);
 
 module.exports = router;
