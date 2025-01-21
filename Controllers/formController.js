@@ -10,7 +10,7 @@ exports.createForm = async (req, res) => {
     // Create the form and get the generated _id
     const form = await Form.create({ name, fields });
     // Update the form's link field with the _id
-    form.link = `https://ticket-flow-frontend.vercel.app/form/${form._id}`;
+    form.link = `https://ticket-flow-frontend.vercel.app/form/${form._id}`; // form Link from Frontend
     await form.save();
 
     res.status(201).json(form);
