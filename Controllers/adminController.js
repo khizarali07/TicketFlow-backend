@@ -83,6 +83,11 @@ exports.forgetPassword = async (req, res, next) => {
 
   if (!user) {
     console.log("There is no user with that email address");
+    // Return a response or handle the case when the email doesn't exist
+    return res.status(404).json({
+      status: "fail",
+      message: "There is no user with that email address",
+    });
   }
 
   // 2. Generate the random reset token
