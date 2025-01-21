@@ -12,7 +12,6 @@ const inviteesRoutes = require("./Routes/inviteesRoute");
 dotenv.config({ path: "./config.env" });
 
 const app = express();
-
 app.use(express.json());
 app.use(cors());
 
@@ -24,6 +23,9 @@ mongoose
     process.exit(1); // Exit on database connection error
   });
 
+app.get("/", (req, res) => {
+  res.send("Hello, World!");
+});
 app.use("/api/v1", adminRouter);
 app.use("/api/v1", formRouter);
 app.use("/api/v1", messageRouter);
