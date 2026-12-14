@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local credentials
+config.env
+.env
+.env.*
+!.env.example

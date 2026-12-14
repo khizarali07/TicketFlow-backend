@@ -1,4 +1,4 @@
-const express = require("express");
+﻿const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const dotenv = require("dotenv");
@@ -9,7 +9,7 @@ const messageRouter = require("./Routes/messagingRouter");
 const eventRoutes = require("./Routes/eventRoutes");
 const inviteesRoutes = require("./Routes/inviteesRoute");
 
-dotenv.config({ path: "./config.env" });
+dotenv.config();
 
 const app = express();
 app.use(express.json());
@@ -32,6 +32,10 @@ app.use("/api/v1", messageRouter);
 app.use("/api/v1", eventRoutes);
 app.use("/", inviteesRoutes);
 
-app.listen(3000, () => {
-  console.log(`App running on port ${3000}...`);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`App running on port ${PORT}...`);
 });
+
+
+
