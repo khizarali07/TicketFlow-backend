@@ -13,3 +13,5 @@ The server reads configuration from environment variables. `.env` is local-only 
 ## API
 
 The root endpoint returns a basic status message. Most routes are mounted under `/api/v1`; invitee routes are mounted at `/`. Route definitions are in `Routes/`.
+
+The root health route returns HTTP 200 when MongoDB is connected and HTTP 503 when it is unavailable.

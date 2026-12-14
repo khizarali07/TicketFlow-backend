@@ -20,11 +20,16 @@ mongoose
   .then(() => console.log("DB connection successful!"))
   .catch((err) => {
     console.error("DB connection error:", err.message);
-    process.exit(1); // Exit on database connection error
+    // Keep the API process available so the health route can report database readiness.
   });
 
 app.get("/", (req, res) => {
-  res.send("Hello, World!");
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({
+    status: connected ? "ok" : "degraded",
+    service: "TicketFlow API",
+    database: connected ? "connected" : "disconnected",
+  });
 });
 app.use("/api/v1", adminRouter);
 app.use("/api/v1", formRouter);
